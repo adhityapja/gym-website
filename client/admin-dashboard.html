@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – GymForce</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ---- Layout ---- */
+        body { background: var(--dark); display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 260px;
+            min-width: 260px;
+            background: var(--dark-2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 200;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-brand {
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            color: var(--white);
+        }
+        .sidebar-brand span { color: var(--primary); }
+        .sidebar-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 0.1rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.4rem;
+            vertical-align: middle;
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar-nav { padding: 1rem 0; flex: 1; overflow-y: auto; }
+        .sidebar-section-label {
+            color: var(--gray);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 0.5rem 1.5rem 0.3rem;
+            margin-top: 0.5rem;
+        }
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 1.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            color: var(--white);
+            background: rgba(255,77,0,0.08);
+        }
+        .sidebar-link.active {
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+        }
+        .sidebar-link i { font-size: 1.1rem; min-width: 1.2rem; }
+        .sidebar-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        .sidebar-avatar {
+            width: 36px; height: 36px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; font-weight: 700; color: white;
+        }
+        .sidebar-username { font-size: 0.85rem; font-weight: 600; color: var(--white); }
+        .sidebar-role { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* ---- Main Content ---- */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .topbar {
+            background: rgba(13,13,13,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .topbar-title { font-family: 'Bebas Neue', cursive; font-size: 1.5rem; color: var(--white); }
+        .topbar-right { display: flex; align-items: center; gap: 1rem; }
+        .page-content { padding: 2rem; flex: 1; }
+
+        /* ---- Tab Panels ---- */
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ---- Stats Cards ---- */
+        .stat-card {
+            background: var(--dark-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: var(--transition);
+        }
+        .stat-card:hover { border-color: rgba(255,77,0,0.3); transform: translateY(-3px); }
+        .stat-icon {
+            width: 56px; height: 56px;
+            border-radius: 14px;
+            background: rgba(255,77,0,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .stat-value { font-family: 'Bebas Neue', cursive; font-size: 2rem; color: var(--white); line-height: 1; }
+        .stat-label-txt { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.2rem; }
+
+        /* ---- Tables ---- */
+        .data-table-wrap {
+            background: var(--dark-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        .data-table-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .data-table-header h5 {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.3rem;
+            color: var(--white);
+            margin: 0;
+        }
+        .table-responsive { max-height: 500px; overflow-y: auto; }
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th {
+            background: var(--dark-3);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 0.9rem 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0;
+        }
+        .admin-table td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .admin-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .admin-table td strong { color: var(--white); font-weight: 600; }
+        .badge-level {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .badge-beginner { background: rgba(40,167,69,0.15); color: #6dd87a; }
+        .badge-intermediate { background: rgba(255,193,7,0.15); color: #ffd54f; }
+        .badge-advanced { background: rgba(220,53,69,0.15); color: #ff6b6b; }
+        .badge-popular { background: rgba(255,77,0,0.15); color: var(--primary); }
+        .table-thumb {
+            width: 42px; height: 42px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--dark-3);
+        }
+        .table-thumb-placeholder {
+            width: 42px; height: 42px;
+            border-radius: 8px;
+            background: var(--dark-3);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .action-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-right: 0.4rem;
+        }
+        .action-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .action-btn.danger:hover { border-color: #dc3545; color: #dc3545; }
+
+        /* ---- Forms ---- */
+        .form-section {
+            background: var(--dark-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .form-section-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.2rem;
+            color: var(--white);
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .form-field { margin-bottom: 1rem; }
+        .form-field label { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.4rem; }
+        .form-input {
+            background: var(--dark-3);
+            border: 1px solid var(--border);
+            color: var(--white);
+            border-radius: var(--radius);
+            padding: 0.7rem 1rem;
+            font-size: 0.9rem;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            transition: var(--transition);
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        .form-input::placeholder { color: var(--gray); }
+        select.form-input option { background: var(--dark-3); color: var(--white); }
+        textarea.form-input { resize: vertical; min-height: 80px; }
+
+        /* ---- Modal ---- */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            display: flex; align-items: center; justify-content: center;
+            padding: 1rem;
+            opacity: 0; pointer-events: none; transition: opacity 0.25s;
+        }
+        .modal-overlay.show { opacity: 1; pointer-events: all; }
+        .modal-box {
+            background: var(--dark-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%; max-width: 540px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            transform: translateY(20px);
+            transition: transform 0.25s;
+        }
+        .modal-overlay.show .modal-box { transform: translateY(0); }
+        .modal-title {
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5rem;
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-close {
+            background: none; border: none; color: var(--gray);
+            font-size: 1.25rem; cursor: pointer; transition: var(--transition);
+            line-height: 1;
+        }
+        .modal-close:hover { color: var(--white); }
+
+        /* ---- Alerts ---- */
+        .admin-alert {
+            position: fixed;
+            top: 1.5rem; right: 1.5rem;
+            z-index: 1000;
+            padding: 0.9rem 1.5rem;
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow);
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 360px;
+        }
+        .admin-alert.show { transform: translateX(0); }
+        .admin-alert.success { background: rgba(40,167,69,0.2); border: 1px solid rgba(40,167,69,0.4); color: #6dd87a; }
+        .admin-alert.error { background: rgba(220,53,69,0.2); border: 1px solid rgba(220,53,69,0.4); color: #ff6b6b; }
+
+        /* ---- Empty State ---- */
+        .empty-state { text-align: center; padding: 3rem 1rem; }
+        .empty-state-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .empty-state p { color: var(--text-muted); }
+
+        /* ---- Mobile ---- */
+        .sidebar-toggle { display: none; }
+        @media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .sidebar-toggle { display: block; }
+            .page-content { padding: 1.25rem; }
+        }
+
+        /* ---- Image Upload Widget ---- */
+        .img-upload-wrap {
+            position: relative;
+        }
+        .img-upload-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--dark-3);
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 0.65rem 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            min-height: 46px;
+        }
+        .img-upload-label:hover {
+            border-color: var(--primary);
+            background: rgba(255,77,0,0.05);
+        }
+        .img-upload-label.has-file {
+            border-style: solid;
+            border-color: rgba(255,77,0,0.4);
+        }
+        .img-upload-label .upload-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .img-upload-label .upload-text {
+            font-size: 0.85rem;
+            color: var(--gray);
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .img-upload-label .upload-text.chosen {
+            color: var(--white);
+        }
+        .img-preview {
+            width: 42px; height: 42px;
+            border-radius: 8px;
+            object-fit: cover;
+            display: none;
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+        }
+        .img-preview.show { display: block; }
+        .upload-clear-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            flex-shrink: 0;
+            display: none;
+            transition: color 0.2s;
+        }
+        .upload-clear-btn.show { display: block; }
+        .upload-clear-btn:hover { color: #ff6b6b; }
+        input[type="file"].file-input-hidden { display: none; }
+
+        /* ---- Delete confirm ---- */
+        .confirm-modal { text-align: center; }
+        .confirm-modal .confirm-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .confirm-modal p { color: var(--text-muted); margin-bottom: 1.5rem; }
+    </style>
+</head>
+<body>
+
+<!-- TOAST ALERT -->
+<div class="admin-alert" id="admin-toast"><i class="bi bi-check-circle-fill"></i><span id="toast-msg"></span></div>
+
+<!-- MODAL OVERLAY -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box" id="modal-box">
+        <!-- Dynamic content -->
+    </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">GYM<span>FORCE</span> <span class="sidebar-badge">ADMIN</span></div>
+    <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Overview</div>
+        <button class="sidebar-link active" onclick="showTab('dashboard')" id="tab-btn-dashboard">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </button>
+
+        <div class="sidebar-section-label">Content</div>
+        <button class="sidebar-link" onclick="showTab('programs')" id="tab-btn-programs">
+            <i class="bi bi-grid-3x3-gap-fill"></i> Programs
+        </button>
+        <button class="sidebar-link" onclick="showTab('trainers')" id="tab-btn-trainers">
+            <i class="bi bi-people-fill"></i> Trainers
+        </button>
+        <button class="sidebar-link" onclick="showTab('pricing')" id="tab-btn-pricing">
+            <i class="bi bi-tags-fill"></i> Pricing Plans
+        </button>
+
+        <div class="sidebar-section-label">Site</div>
+        <a class="sidebar-link" href="index.html" target="_blank">
+            <i class="bi bi-box-arrow-up-right"></i> View Website
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <div class="sidebar-avatar">A</div>
+            <div>
+                <div class="sidebar-username">Administrator</div>
+                <div class="sidebar-role">Full Access</div>
+            </div>
+        </div>
+        <button onclick="logout()" class="action-btn danger w-100" style="width:100%;text-align:center;">
+            <i class="bi bi-box-arrow-right me-1"></i> Logout
+        </button>
+    </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+            <button class="sidebar-toggle action-btn" style="border:none;" onclick="document.getElementById('sidebar').classList.toggle('open')">
+                <i class="bi bi-list" style="font-size:1.25rem;"></i>
+            </button>
+            <div class="topbar-title" id="topbar-title">Dashboard</div>
+        </div>
+        <div class="topbar-right">
+            <span style="color:var(--text-muted);font-size:0.85rem;display:flex;align-items:center;gap:0.4rem;">
+                <span class="d-inline-block" style="width:8px;height:8px;background:#6dd87a;border-radius:50%;"></span>
+                Server Online
+            </span>
+        </div>
+    </div>
+
+    <!-- PAGE CONTENT -->
+    <div class="page-content">
+
+        <!-- ===== DASHBOARD TAB ===== -->
+        <div class="tab-panel active" id="tab-dashboard">
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon">🏋️</div>
+                        <div>
+                            <div class="stat-value" id="stat-programs">–</div>
+                            <div class="stat-label-txt">Total Programs</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div>
+                            <div class="stat-value" id="stat-trainers">–</div>
+                            <div class="stat-label-txt">Active Trainers</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon">💳</div>
+                        <div>
+                            <div class="stat-value" id="stat-plans">–</div>
+                            <div class="stat-label-txt">Pricing Plans</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="data-table-wrap">
+                        <div class="data-table-header">
+                            <h5>Recent Programs</h5>
+                            <button class="action-btn" onclick="showTab('programs')">Manage →</button>
+                        </div>
+                        <div id="dash-programs-list" style="padding:1rem 1.5rem;color:var(--text-muted);font-size:0.9rem;">Loading...</div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="data-table-wrap">
+                        <div class="data-table-header">
+                            <h5>Recent Trainers</h5>
+                            <button class="action-btn" onclick="showTab('trainers')">Manage →</button>
+                        </div>
+                        <div id="dash-trainers-list" style="padding:1rem 1.5rem;color:var(--text-muted);font-size:0.9rem;">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PROGRAMS TAB ===== -->
+        <div class="tab-panel" id="tab-programs">
+            <!-- Add Form -->
+            <div class="form-section">
+                <div class="form-section-title" id="program-form-title">➕ Add New Program</div>
+                <input type="hidden" id="program-edit-id">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-field">
+                            <label>Program Title *</label>
+                            <input type="text" id="prog-title" class="form-input" placeholder="e.g., HIIT Blast">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-field">
+                            <label>Level</label>
+                            <select id="prog-level" class="form-input">
+                                <option value="Beginner">Beginner</option>
+                                <option value="Intermediate">Intermediate</option>
+                                <option value="Advanced">Advanced</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-field">
+                            <label>Duration</label>
+                            <input type="text" id="prog-duration" class="form-input" placeholder="e.g., 45 mins">
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="form-field">
+                            <label>Description *</label>
+                            <textarea id="prog-desc" class="form-input" rows="3" placeholder="Brief description of the program..."></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-field">
+                            <label>Image <span style="font-weight:400;color:var(--gray)">(from device)</span></label>
+                            <div class="img-upload-wrap">
+                                <input type="file" id="prog-image-file" class="file-input-hidden" accept="image/*">
+                                <input type="hidden" id="prog-image">
+                                <label for="prog-image-file" class="img-upload-label" id="prog-upload-label">
+                                    <img src="" class="img-preview" id="prog-img-preview" alt="preview">
+                                    <i class="bi bi-image upload-icon"></i>
+                                    <span class="upload-text" id="prog-upload-text">Choose image…</span>
+                                    <button type="button" class="upload-clear-btn" id="prog-clear-btn" onclick="clearImageField('prog')"><i class="bi bi-x-circle-fill"></i></button>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <button class="btn-primary-custom" onclick="saveProgram()" id="prog-save-btn" style="border:none;cursor:pointer;">
+                        <i class="bi bi-plus-circle me-1"></i> Add Program
+                    </button>
+                    <button class="btn-outline-custom d-none" onclick="cancelProgramEdit()" id="prog-cancel-btn" style="border:1.5px solid var(--border);cursor:pointer;">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Programs Table -->
+            <div class="data-table-wrap">
+                <div class="data-table-header">
+                    <h5>All Programs</h5>
+                    <span id="programs-count" style="color:var(--text-muted);font-size:0.85rem;"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Title</th>
+                                <th>Level</th>
+                                <th>Duration</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="programs-tbody">
+                            <tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">⏳</div><p>Loading programs...</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TRAINERS TAB ===== -->
+        <div class="tab-panel" id="tab-trainers">
+            <!-- Add Form -->
+            <div class="form-section">
+                <div class="form-section-title" id="trainer-form-title">➕ Add New Trainer</div>
+                <input type="hidden" id="trainer-edit-id">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="form-field">
+                            <label>Full Name *</label>
+                            <input type="text" id="trainer-name" class="form-input" placeholder="e.g., John Smith">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-field">
+                            <label>Specialization *</label>
+                            <input type="text" id="trainer-spec" class="form-input" placeholder="e.g., Strength & Conditioning">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-field">
+                            <label>Experience</label>
+                            <input type="text" id="trainer-exp" class="form-input" placeholder="e.g., 5 Years">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-field">
+                            <label>Photo <span style="font-weight:400;color:var(--gray)">(from device)</span></label>
+                            <div class="img-upload-wrap">
+                                <input type="file" id="trainer-image-file" class="file-input-hidden" accept="image/*">
+                                <input type="hidden" id="trainer-image">
+                                <label for="trainer-image-file" class="img-upload-label" id="trainer-upload-label">
+                                    <img src="" class="img-preview" id="trainer-img-preview" alt="preview">
+                                    <i class="bi bi-person-bounding-box upload-icon"></i>
+                                    <span class="upload-text" id="trainer-upload-text">Choose photo…</span>
+                                    <button type="button" class="upload-clear-btn" id="trainer-clear-btn" onclick="clearImageField('trainer')"><i class="bi bi-x-circle-fill"></i></button>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        &nbsp;
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-field">
+                            <label>Bio</label>
+                            <textarea id="trainer-bio" class="form-input" rows="2" placeholder="Short bio about the trainer..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <button class="btn-primary-custom" onclick="saveTrainer()" id="trainer-save-btn" style="border:none;cursor:pointer;">
+                        <i class="bi bi-plus-circle me-1"></i> Add Trainer
+                    </button>
+                    <button class="btn-outline-custom d-none" onclick="cancelTrainerEdit()" id="trainer-cancel-btn" style="border:1.5px solid var(--border);cursor:pointer;">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Trainers Table -->
+            <div class="data-table-wrap">
+                <div class="data-table-header">
+                    <h5>All Trainers</h5>
+                    <span id="trainers-count" style="color:var(--text-muted);font-size:0.85rem;"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Photo</th>
+                                <th>Name</th>
+                                <th>Specialization</th>
+                                <th>Experience</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trainers-tbody">
+                            <tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">⏳</div><p>Loading trainers...</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PRICING TAB ===== -->
+        <div class="tab-panel" id="tab-pricing">
+            <!-- Add Form -->
+            <div class="form-section">
+                <div class="form-section-title" id="pricing-form-title">➕ Add Pricing Plan</div>
+                <input type="hidden" id="pricing-edit-id">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-field">
+                            <label>Plan Name *</label>
+                            <input type="text" id="plan-name" class="form-input" placeholder="e.g., Pro Monthly">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-field">
+                            <label>Price (₹) *</label>
+                            <input type="number" id="plan-price" class="form-input" placeholder="e.g., 1999" min="0">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-field">
+                            <label>Billing Period</label>
+                            <select id="plan-period" class="form-input">
+                                <option value="month">Per Month</option>
+                                <option value="quarter">Per Quarter</option>
+                                <option value="year">Per Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-field">
+                            <label>Popular?</label>
+                            <select id="plan-popular" class="form-input">
+                                <option value="false">No</option>
+                                <option value="true">Yes</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-field">
+                            <label>Features <span style="font-weight:400;color:var(--gray)">(one per line)</span></label>
+                            <textarea id="plan-features" class="form-input" rows="4" placeholder="Unlimited gym access&#10;2 personal training sessions&#10;Nutrition consultation&#10;Locker room access"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <button class="btn-primary-custom" onclick="savePricing()" id="pricing-save-btn" style="border:none;cursor:pointer;">
+                        <i class="bi bi-plus-circle me-1"></i> Add Plan
+                    </button>
+                    <button class="btn-outline-custom d-none" onclick="cancelPricingEdit()" id="pricing-cancel-btn" style="border:1.5px solid var(--border);cursor:pointer;">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pricing Table -->
+            <div class="data-table-wrap">
+                <div class="data-table-header">
+                    <h5>All Pricing Plans</h5>
+                    <span id="pricing-count" style="color:var(--text-muted);font-size:0.85rem;"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Plan Name</th>
+                                <th>Price</th>
+                                <th>Period</th>
+                                <th>Features</th>
+                                <th>Popular</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pricing-tbody">
+                            <tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">⏳</div><p>Loading plans...</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- end page-content -->
+</div><!-- end main-content -->
+
+<script>
+const API = "/api";
+
+// ---- Auth Guard ----
+const token = localStorage.getItem('gymforce_token');
+if (!token) window.location.href = 'admin-login.html';
+
+function authHeader() {
+    return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+}
+
+function logout() {
+    localStorage.removeItem('gymforce_token');
+    window.location.href = 'admin-login.html';
+}
+
+// ---- Image Upload Helpers ----
+
+// Upload a File object; returns the server URL string, or null on failure
+async function uploadImage(file) {
+    const formData = new FormData();
+    formData.append('image', file);
+    try {
+        const res = await fetch(`${API}/upload`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` }, // no Content-Type — browser sets multipart boundary
+            body: formData
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            toast(err.msg || 'Image upload failed.', 'error');
+            return null;
+        }
+        const data = await res.json();
+        return data.url;
+    } catch(e) {
+        toast('Image upload error. Please try again.', 'error');
+        return null;
+    }
+}
+
+// Update the visual file picker widget after selection or existing image
+function setImagePreview(prefix, file, existingUrl) {
+    const preview = document.getElementById(`${prefix}-img-preview`);
+    const label   = document.getElementById(`${prefix}-upload-label`);
+    const text    = document.getElementById(`${prefix}-upload-text`);
+    const clearBtn = document.getElementById(`${prefix}-clear-btn`);
+
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            preview.classList.add('show');
+        };
+        reader.readAsDataURL(file);
+        text.textContent = file.name;
+    } else if (existingUrl) {
+        preview.src = existingUrl.startsWith('http') ? existingUrl : `http://localhost:5000${existingUrl}`;
+        preview.classList.add('show');
+        text.textContent = 'Current image (saved)';
+    }
+    text.classList.add('chosen');
+    label.classList.add('has-file');
+    clearBtn.classList.add('show');
+}
+
+function clearImageField(prefix) {
+    const fileInput = document.getElementById(`${prefix}-image-file`);
+    const hidden    = document.getElementById(`${prefix}-image`);
+    const preview   = document.getElementById(`${prefix}-img-preview`);
+    const label     = document.getElementById(`${prefix}-upload-label`);
+    const text      = document.getElementById(`${prefix}-upload-text`);
+    const clearBtn  = document.getElementById(`${prefix}-clear-btn`);
+
+    if (fileInput) fileInput.value = '';
+    if (hidden)    hidden.value    = '';
+    preview.src = '';
+    preview.classList.remove('show');
+    text.textContent = prefix === 'trainer' ? 'Choose photo…' : 'Choose image…';
+    text.classList.remove('chosen');
+    label.classList.remove('has-file');
+    clearBtn.classList.remove('show');
+}
+
+// Attach change listeners for file inputs
+document.addEventListener('DOMContentLoaded', () => {
+    ['prog', 'trainer'].forEach(prefix => {
+        const input = document.getElementById(`${prefix}-image-file`);
+        if (input) input.addEventListener('change', e => {
+            if (e.target.files.length > 0) setImagePreview(prefix, e.target.files[0], null);
+        });
+    });
+});
+
+// ---- Toast ----
+function toast(msg, type = 'success') {
+    const el = document.getElementById('admin-toast');
+    const msgEl = document.getElementById('toast-msg');
+    el.className = `admin-alert ${type}`;
+    el.querySelector('i').className = type === 'success' ? 'bi bi-check-circle-fill' : 'bi bi-x-circle-fill';
+    msgEl.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ---- Tab Navigation ----
+function showTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.sidebar-link').forEach(b => b.classList.remove('active'));
+    document.getElementById(`tab-${name}`).classList.add('active');
+    document.getElementById(`tab-btn-${name}`).classList.add('active');
+    document.getElementById('topbar-title').textContent = 
+        name === 'dashboard' ? 'Dashboard' :
+        name === 'programs' ? 'Programs' :
+        name === 'trainers' ? 'Trainers' : 'Pricing Plans';
+    // Close sidebar on mobile
+    document.getElementById('sidebar').classList.remove('open');
+}
+
+// =========================================
+// PROGRAMS
+// =========================================
+let programsList = [];
+
+async function loadPrograms() {
+    try {
+        const res = await fetch(`${API}/programs`);
+        programsList = await res.json();
+        document.getElementById('stat-programs').textContent = programsList.length;
+        renderProgramsTable();
+        renderDashPrograms();
+    } catch(e) {
+        document.getElementById('programs-tbody').innerHTML = 
+            `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">⚠️</div><p>Could not load programs</p></div></td></tr>`;
+    }
+}
+
+function renderProgramsTable() {
+    const tbody = document.getElementById('programs-tbody');
+    document.getElementById('programs-count').textContent = `${programsList.length} total`;
+    if (!programsList.length) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">📋</div><p>No programs yet. Add your first one above!</p></div></td></tr>`;
+        return;
+    }
+    tbody.innerHTML = programsList.map(p => {
+        const levelClass = p.level === 'Beginner' ? 'badge-beginner' : p.level === 'Advanced' ? 'badge-advanced' : 'badge-intermediate';
+        return `<tr>
+            <td>${p.image ? `<img src="${p.image}" class="table-thumb" alt="">` : `<div class="table-thumb-placeholder">🏋️</div>`}</td>
+            <td><strong>${p.title}</strong>${p.description ? `<br><small style="color:var(--gray)">${p.description.substring(0, 60)}${p.description.length>60?'...':''}</small>` : ''}</td>
+            <td>${p.level ? `<span class="badge-level ${levelClass}">${p.level}</span>` : '–'}</td>
+            <td>${p.duration || '–'}</td>
+            <td>
+                <button class="action-btn" onclick="editProgram('${p._id}')"><i class="bi bi-pencil"></i> Edit</button>
+                <button class="action-btn danger" onclick="confirmDelete('program','${p._id}','${p.title.replace(/'/g,"\\'")}')"><i class="bi bi-trash"></i></button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function renderDashPrograms() {
+    const el = document.getElementById('dash-programs-list');
+    if (!programsList.length) {
+        el.innerHTML = '<p style="color:var(--gray);margin:0;">No programs added yet.</p>';
+        return;
+    }
+    el.innerHTML = programsList.slice(0, 4).map(p => `
+        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0;border-bottom:1px solid var(--border);">
+            <div style="width:36px;height:36px;border-radius:8px;background:var(--dark-3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;">🏋️</div>
+            <div>
+                <div style="color:var(--white);font-size:0.9rem;font-weight:600;">${p.title}</div>
+                <div style="color:var(--gray);font-size:0.78rem;">${p.level || ''}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function saveProgram() {
+    const id = document.getElementById('program-edit-id').value;
+    const title = document.getElementById('prog-title').value.trim();
+    const description = document.getElementById('prog-desc').value.trim();
+    const level = document.getElementById('prog-level').value;
+    const duration = document.getElementById('prog-duration').value.trim();
+
+    if (!title || !description) { toast('Title and description are required.', 'error'); return; }
+
+    // Upload image if a new file is selected
+    let image = document.getElementById('prog-image').value.trim();
+    const fileInput = document.getElementById('prog-image-file');
+    if (fileInput.files.length > 0) {
+        const uploaded = await uploadImage(fileInput.files[0]);
+        if (!uploaded) return; // upload failed — error already toasted
+        image = uploaded;
+    }
+
+    const body = { title, description, level, duration, image };
+    const url = id ? `${API}/programs/${id}` : `${API}/programs`;
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+        const res = await fetch(url, { method, headers: authHeader(), body: JSON.stringify(body) });
+        if (!res.ok) {
+            const err = await res.json();
+            if (res.status === 401) { toast('Session expired. Please log in again.', 'error'); setTimeout(logout, 2000); return; }
+            toast(err.msg || 'Error saving program.', 'error');
+            return;
+        }
+        toast(id ? 'Program updated!' : 'Program added!');
+        clearProgramForm();
+        await loadPrograms();
+    } catch(e) { toast('Server error. Please try again.', 'error'); }
+}
+
+function editProgram(id) {
+    const p = programsList.find(x => x._id === id);
+    if (!p) return;
+    document.getElementById('program-edit-id').value = p._id;
+    document.getElementById('prog-title').value = p.title;
+    document.getElementById('prog-desc').value = p.description;
+    document.getElementById('prog-level').value = p.level || 'Beginner';
+    document.getElementById('prog-duration').value = p.duration || '';
+    // Show existing image in picker
+    document.getElementById('prog-image').value = p.image || '';
+    if (p.image) setImagePreview('prog', null, p.image);
+    document.getElementById('program-form-title').textContent = '✏️ Edit Program';
+    document.getElementById('prog-save-btn').innerHTML = '<i class="bi bi-save me-1"></i> Update Program';
+    document.getElementById('prog-cancel-btn').classList.remove('d-none');
+    showTab('programs');
+    document.getElementById('tab-programs').scrollTop = 0;
+    window.scrollTo(0, 0);
+}
+
+function cancelProgramEdit() {
+    clearProgramForm();
+}
+
+function clearProgramForm() {
+    document.getElementById('program-edit-id').value = '';
+    document.getElementById('prog-title').value = '';
+    document.getElementById('prog-desc').value = '';
+    document.getElementById('prog-level').value = 'Beginner';
+    document.getElementById('prog-duration').value = '';
+    clearImageField('prog');
+    document.getElementById('program-form-title').textContent = '➕ Add New Program';
+    document.getElementById('prog-save-btn').innerHTML = '<i class="bi bi-plus-circle me-1"></i> Add Program';
+    document.getElementById('prog-cancel-btn').classList.add('d-none');
+}
+
+// =========================================
+// TRAINERS
+// =========================================
+let trainersList = [];
+
+async function loadTrainers() {
+    try {
+        const res = await fetch(`${API}/trainers`);
+        trainersList = await res.json();
+        document.getElementById('stat-trainers').textContent = trainersList.length;
+        renderTrainersTable();
+        renderDashTrainers();
+    } catch(e) {}
+}
+
+function renderTrainersTable() {
+    const tbody = document.getElementById('trainers-tbody');
+    document.getElementById('trainers-count').textContent = `${trainersList.length} total`;
+    if (!trainersList.length) {
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="empty-state-icon">👥</div><p>No trainers yet. Add your first one above!</p></div></td></tr>`;
+        return;
+    }
+    tbody.innerHTML = trainersList.map(t => `<tr>
+        <td>${t.image ? `<img src="${t.image}" class="table-thumb" style="border-radius:50%;" alt="">` : `<div class="table-thumb-placeholder" style="border-radius:50%;">👤</div>`}</td>
+        <td><strong>${t.name}</strong></td>
+        <td>${t.specialization}</td>
+        <td>${t.experience || '–'}</td>
+        <td>
+            <button class="action-btn" onclick="editTrainer('${t._id}')"><i class="bi bi-pencil"></i> Edit</button>
+            <button class="action-btn danger" onclick="confirmDelete('trainer','${t._id}','${t.name.replace(/'/g,"\\'")}')"><i class="bi bi-trash"></i></button>
+        </td>
+    </tr>`).join('');
+}
+
+function renderDashTrainers() {
+    const el = document.getElementById('dash-trainers-list');
+    if (!trainersList.length) {
+        el.innerHTML = '<p style="color:var(--gray);margin:0;">No trainers added yet.</p>';
+        return;
+    }
+    el.innerHTML = trainersList.slice(0, 4).map(t => `
+        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0;border-bottom:1px solid var(--border);">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--dark-3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;">👤</div>
+            <div>
+                <div style="color:var(--white);font-size:0.9rem;font-weight:600;">${t.name}</div>
+                <div style="color:var(--gray);font-size:0.78rem;">${t.specialization}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function saveTrainer() {
+    const id = document.getElementById('trainer-edit-id').value;
+    const name = document.getElementById('trainer-name').value.trim();
+    const specialization = document.getElementById('trainer-spec').value.trim();
+    const experience = document.getElementById('trainer-exp').value.trim();
+    const bio = document.getElementById('trainer-bio').value.trim();
+
+    if (!name || !specialization) { toast('Name and specialization are required.', 'error'); return; }
+
+    // Upload image if a new file is selected
+    let image = document.getElementById('trainer-image').value.trim();
+    const fileInput = document.getElementById('trainer-image-file');
+    if (fileInput.files.length > 0) {
+        const uploaded = await uploadImage(fileInput.files[0]);
+        if (!uploaded) return;
+        image = uploaded;
+    }
+
+    const body = { name, specialization, experience, image, bio };
+    const url = id ? `${API}/trainers/${id}` : `${API}/trainers`;
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+        const res = await fetch(url, { method, headers: authHeader(), body: JSON.stringify(body) });
+        if (!res.ok) {
+            const err = await res.json();
+            if (res.status === 401) { toast('Session expired. Please log in again.', 'error'); setTimeout(logout, 2000); return; }
+            toast(err.msg || 'Error saving trainer.', 'error');
+            return;
+        }
+        toast(id ? 'Trainer updated!' : 'Trainer added!');
+        clearTrainerForm();
+        await loadTrainers();
+    } catch(e) { toast('Server error. Please try again.', 'error'); }
+}
+
+function editTrainer(id) {
+    const t = trainersList.find(x => x._id === id);
+    if (!t) return;
+    document.getElementById('trainer-edit-id').value = t._id;
+    document.getElementById('trainer-name').value = t.name;
+    document.getElementById('trainer-spec').value = t.specialization;
+    document.getElementById('trainer-exp').value = t.experience || '';
+    document.getElementById('trainer-image').value = t.image || '';
+    if (t.image) setImagePreview('trainer', null, t.image);
+    document.getElementById('trainer-bio').value = t.bio || '';
+    document.getElementById('trainer-form-title').textContent = '✏️ Edit Trainer';
+    document.getElementById('trainer-save-btn').innerHTML = '<i class="bi bi-save me-1"></i> Update Trainer';
+    document.getElementById('trainer-cancel-btn').classList.remove('d-none');
+    showTab('trainers');
+    window.scrollTo(0, 0);
+}
+
+function cancelTrainerEdit() { clearTrainerForm(); }
+
+function clearTrainerForm() {
+    document.getElementById('trainer-edit-id').value = '';
+    document.getElementById('trainer-name').value = '';
+    document.getElementById('trainer-spec').value = '';
+    document.getElementById('trainer-exp').value = '';
+    clearImageField('trainer');
+    document.getElementById('trainer-bio').value = '';
+    document.getElementById('trainer-form-title').textContent = '➕ Add New Trainer';
+    document.getElementById('trainer-save-btn').innerHTML = '<i class="bi bi-plus-circle me-1"></i> Add Trainer';
+    document.getElementById('trainer-cancel-btn').classList.add('d-none');
+}
+
+// =========================================
+// PRICING
+// =========================================
+let pricingList = [];
+
+async function loadPricing() {
+    try {
+        const res = await fetch(`${API}/pricing`);
+        pricingList = await res.json();
+        document.getElementById('stat-plans').textContent = pricingList.length;
+        renderPricingTable();
+    } catch(e) {}
+}
+
+function renderPricingTable() {
+    const tbody = document.getElementById('pricing-tbody');
+    document.getElementById('pricing-count').textContent = `${pricingList.length} total`;
+    if (!pricingList.length) {
+        tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-state-icon">💳</div><p>No pricing plans yet. Add your first one above!</p></div></td></tr>`;
+        return;
+    }
+    tbody.innerHTML = pricingList.map(plan => `<tr>
+        <td><strong>${plan.name}</strong></td>
+        <td style="color:var(--primary);font-weight:700;">₹${plan.price.toLocaleString()}</td>
+        <td>${plan.period || 'month'}</td>
+        <td style="max-width:200px;">
+            ${(plan.features || []).slice(0, 3).map(f => `<small style="display:block;color:var(--gray);">• ${f}</small>`).join('')}
+            ${plan.features && plan.features.length > 3 ? `<small style="color:var(--text-muted);">+${plan.features.length - 3} more</small>` : ''}
+        </td>
+        <td>${plan.isPopular ? '<span class="badge-level badge-popular">⭐ Yes</span>' : '<span style="color:var(--gray);font-size:0.85rem;">No</span>'}</td>
+        <td>
+            <button class="action-btn" onclick="editPricing('${plan._id}')"><i class="bi bi-pencil"></i> Edit</button>
+            <button class="action-btn danger" onclick="confirmDelete('pricing','${plan._id}','${plan.name.replace(/'/g,"\\'")}')"><i class="bi bi-trash"></i></button>
+        </td>
+    </tr>`).join('');
+}
+
+async function savePricing() {
+    const id = document.getElementById('pricing-edit-id').value;
+    const name = document.getElementById('plan-name').value.trim();
+    const price = parseFloat(document.getElementById('plan-price').value);
+    const period = document.getElementById('plan-period').value;
+    const isPopular = document.getElementById('plan-popular').value === 'true';
+    const featuresRaw = document.getElementById('plan-features').value;
+    const features = featuresRaw.split('\n').map(f => f.trim()).filter(f => f.length > 0);
+
+    if (!name || isNaN(price)) { toast('Plan name and price are required.', 'error'); return; }
+
+    const body = { name, price, period, features, isPopular };
+    const url = id ? `${API}/pricing/${id}` : `${API}/pricing`;
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+        const res = await fetch(url, { method, headers: authHeader(), body: JSON.stringify(body) });
+        if (!res.ok) {
+            const err = await res.json();
+            if (res.status === 401) { toast('Session expired. Please log in again.', 'error'); setTimeout(logout, 2000); return; }
+            toast(err.msg || 'Error saving plan.', 'error');
+            return;
+        }
+        toast(id ? 'Plan updated!' : 'Plan added!');
+        clearPricingForm();
+        await loadPricing();
+    } catch(e) { toast('Server error. Please try again.', 'error'); }
+}
+
+function editPricing(id) {
+    const plan = pricingList.find(x => x._id === id);
+    if (!plan) return;
+    document.getElementById('pricing-edit-id').value = plan._id;
+    document.getElementById('plan-name').value = plan.name;
+    document.getElementById('plan-price').value = plan.price;
+    document.getElementById('plan-period').value = plan.period || 'month';
+    document.getElementById('plan-popular').value = plan.isPopular ? 'true' : 'false';
+    document.getElementById('plan-features').value = (plan.features || []).join('\n');
+    document.getElementById('pricing-form-title').textContent = '✏️ Edit Pricing Plan';
+    document.getElementById('pricing-save-btn').innerHTML = '<i class="bi bi-save me-1"></i> Update Plan';
+    document.getElementById('pricing-cancel-btn').classList.remove('d-none');
+    showTab('pricing');
+    window.scrollTo(0, 0);
+}
+
+function cancelPricingEdit() { clearPricingForm(); }
+
+function clearPricingForm() {
+    document.getElementById('pricing-edit-id').value = '';
+    document.getElementById('plan-name').value = '';
+    document.getElementById('plan-price').value = '';
+    document.getElementById('plan-period').value = 'month';
+    document.getElementById('plan-popular').value = 'false';
+    document.getElementById('plan-features').value = '';
+    document.getElementById('pricing-form-title').textContent = '➕ Add Pricing Plan';
+    document.getElementById('pricing-save-btn').innerHTML = '<i class="bi bi-plus-circle me-1"></i> Add Plan';
+    document.getElementById('pricing-cancel-btn').classList.add('d-none');
+}
+
+// =========================================
+// DELETE CONFIRM MODAL
+// =========================================
+let pendingDelete = null;
+
+function confirmDelete(type, id, name) {
+    pendingDelete = { type, id };
+    const box = document.getElementById('modal-box');
+    box.innerHTML = `
+        <div class="confirm-modal">
+            <div class="confirm-icon">🗑️</div>
+            <div class="modal-title" style="justify-content:center;font-size:1.3rem;">Confirm Delete</div>
+            <p>Are you sure you want to delete <strong style="color:var(--white);">"${name}"</strong>?<br>This action <strong style="color:#ff6b6b;">cannot be undone</strong>.</p>
+            <div class="d-flex gap-2 justify-content-center">
+                <button class="btn-primary-custom" onclick="closeModal()" style="background:var(--dark-3);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;">Cancel</button>
+                <button class="btn-primary-custom" onclick="doDelete()" style="background:#dc3545;border:none;cursor:pointer;">
+                    <i class="bi bi-trash me-1"></i>Delete
+                </button>
+            </div>
+        </div>
+    `;
+    document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('show');
+    pendingDelete = null;
+}
+
+async function doDelete() {
+    if (!pendingDelete) return;
+    const { type, id } = pendingDelete;
+    const endpointMap = { program: 'programs', trainer: 'trainers', pricing: 'pricing' };
+    const endpoint = endpointMap[type];
+    closeModal();
+    try {
+        const res = await fetch(`${API}/${endpoint}/${id}`, { method: 'DELETE', headers: authHeader() });
+        if (!res.ok) {
+            if (res.status === 401) { toast('Session expired. Please log in again.', 'error'); setTimeout(logout, 2000); return; }
+            toast('Error deleting item.', 'error'); return;
+        }
+        toast(`${type.charAt(0).toUpperCase() + type.slice(1)} deleted successfully!`);
+        if (type === 'program') await loadPrograms();
+        else if (type === 'trainer') await loadTrainers();
+        else if (type === 'pricing') await loadPricing();
+    } catch(e) { toast('Server error.', 'error'); }
+}
+
+// Close modal on overlay click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+
+// =========================================
+// INIT
+// =========================================
+async function initDashboard() {
+    await Promise.all([loadPrograms(), loadTrainers(), loadPricing()]);
+}
+
+initDashboard();
+</script>
+</body>
+</html>

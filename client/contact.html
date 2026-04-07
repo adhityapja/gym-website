@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us – GymForce</title>
+    <meta name="description" content="Get in touch with GymForce. We're here to answer your questions about membership, programs, and training.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">GYM<span>FORCE</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto gap-1">
+                <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="programs.html">Programs</a></li>
+                <li class="nav-item"><a class="nav-link" href="trainers.html">Trainers</a></li>
+                <li class="nav-item"><a class="nav-link" href="pricing.html">Pricing</a></li>
+                <li class="nav-item"><a class="nav-link active" href="contact.html">Contact</a></li>
+            </ul>
+            <a href="pricing.html" class="btn-primary-custom ms-3">Join Now</a>
+        </div>
+    </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+    <div class="container">
+        <div class="section-label">Let's Connect</div>
+        <h1 class="section-title mt-2">Contact <span class="text-orange">Us</span></h1>
+        <p class="section-subtitle mx-auto mt-3">Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+    </div>
+</div>
+
+<!-- CONTACT SECTION -->
+<section class="section-pad">
+    <div class="container">
+        <div class="row g-5">
+            <!-- Contact Info -->
+            <div class="col-lg-4">
+                <h3 style="font-family: 'Bebas Neue', cursive; font-size: 2rem; color: var(--white); margin-bottom: 2rem;">Get In <span class="text-orange">Touch</span></h3>
+                
+                <div class="d-flex gap-3 align-items-start mb-4">
+                    <div style="min-width: 50px; height: 50px; background: rgba(255,77,0,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.3rem;">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                    <div>
+                        <h6 style="color: var(--white); font-weight: 700; margin-bottom: 0.3rem;">Address</h6>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">123 Fitness Avenue, Andheri West<br>Mumbai, Maharashtra 400001</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 align-items-start mb-4">
+                    <div style="min-width: 50px; height: 50px; background: rgba(255,77,0,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.3rem;">
+                        <i class="bi bi-telephone-fill"></i>
+                    </div>
+                    <div>
+                        <h6 style="color: var(--white); font-weight: 700; margin-bottom: 0.3rem;">Phone</h6>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">+91 98765 43210<br>+91 98765 43211</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 align-items-start mb-4">
+                    <div style="min-width: 50px; height: 50px; background: rgba(255,77,0,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.3rem;">
+                        <i class="bi bi-envelope-fill"></i>
+                    </div>
+                    <div>
+                        <h6 style="color: var(--white); font-weight: 700; margin-bottom: 0.3rem;">Email</h6>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">info@gymforce.com<br>support@gymforce.com</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3 align-items-start">
+                    <div style="min-width: 50px; height: 50px; background: rgba(255,77,0,0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.3rem;">
+                        <i class="bi bi-clock-fill"></i>
+                    </div>
+                    <div>
+                        <h6 style="color: var(--white); font-weight: 700; margin-bottom: 0.3rem;">Hours</h6>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">Mon – Sat: 5:00 AM – 11:00 PM<br>Sunday: 6:00 AM – 10:00 PM</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="col-lg-8">
+                <div class="contact-form-wrap">
+                    <h4 style="font-family: 'Bebas Neue', cursive; font-size: 1.6rem; color: var(--white); margin-bottom: 1.5rem;">Send Us a <span class="text-orange">Message</span></h4>
+                    <div id="form-alert" class="d-none mb-3"></div>
+                    <form id="contact-form" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="contact-name">Full Name *</label>
+                                <input type="text" id="contact-name" class="form-control-custom" placeholder="John Doe" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact-email">Email Address *</label>
+                                <input type="email" id="contact-email" class="form-control-custom" placeholder="john@example.com" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact-phone">Phone Number</label>
+                                <input type="tel" id="contact-phone" class="form-control-custom" placeholder="+91 98765 43210">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="contact-subject">Subject</label>
+                                <select id="contact-subject" class="form-control-custom">
+                                    <option value="">Select a topic...</option>
+                                    <option value="membership">Membership Inquiry</option>
+                                    <option value="programs">Program Information</option>
+                                    <option value="trainers">Personal Training</option>
+                                    <option value="pricing">Pricing Details</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label for="contact-message">Message *</label>
+                                <textarea id="contact-message" class="form-control-custom" rows="5" placeholder="Tell us how we can help you..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" id="contact-submit" class="btn-primary-custom">
+                                    Send Message <i class="bi bi-send-fill ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <div class="footer-brand">GYM<span>FORCE</span></div>
+                <p class="footer-text mt-3">Your ultimate fitness destination. Built for champions, open for everyone.</p>
+            </div>
+            <div class="col-lg-2 col-6">
+                <div class="footer-heading">Navigate</div>
+                <ul class="footer-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="programs.html">Programs</a></li>
+                    <li><a href="trainers.html">Trainers</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <div class="footer-heading">More</div>
+                <ul class="footer-links">
+                    <li><a href="pricing.html">Pricing</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="admin-login.html">Admin</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <div class="footer-heading">Contact Info</div>
+                <p class="footer-text"><i class="bi bi-geo-alt-fill me-2" style="color:var(--primary)"></i>123 Fitness Ave, Mumbai 400001</p>
+                <p class="footer-text mt-2"><i class="bi bi-telephone-fill me-2" style="color:var(--primary)"></i>+91 98765 43210</p>
+                <p class="footer-text mt-2"><i class="bi bi-envelope-fill me-2" style="color:var(--primary)"></i>info@gymforce.com</p>
+            </div>
+        </div>
+        <div class="footer-divider text-center">
+            <p class="footer-copy">© 2024 GymForce. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.getElementById('contact-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('contact-name').value.trim();
+    const email = document.getElementById('contact-email').value.trim();
+    const message = document.getElementById('contact-message').value.trim();
+    const alertEl = document.getElementById('form-alert');
+
+    if (!name || !email || !message) {
+        alertEl.className = 'mb-3 p-3 rounded';
+        alertEl.style.cssText = 'background: rgba(220,53,69,0.15); border: 1px solid rgba(220,53,69,0.3); color: #ff6b6b; display: block !important;';
+        alertEl.textContent = 'Please fill in all required fields.';
+        return;
+    }
+
+    const btn = document.getElementById('contact-submit');
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+        alertEl.className = 'mb-3 p-3 rounded';
+        alertEl.style.cssText = 'background: rgba(40,167,69,0.15); border: 1px solid rgba(40,167,69,0.3); color: #6dd87a; display: block !important;';
+        alertEl.textContent = '✅ Message sent! We\'ll get back to you within 24 hours.';
+        this.reset();
+        btn.textContent = 'Send Message ✉';
+        btn.disabled = false;
+    }, 1500);
+});
+</script>
+</body>
+</html>

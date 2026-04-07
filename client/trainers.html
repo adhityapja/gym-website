@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainers – GymForce</title>
+    <meta name="description" content="Meet GymForce's expert trainers. Certified professionals dedicated to helping you achieve your fitness goals.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">GYM<span>FORCE</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto gap-1">
+                <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="programs.html">Programs</a></li>
+                <li class="nav-item"><a class="nav-link active" href="trainers.html">Trainers</a></li>
+                <li class="nav-item"><a class="nav-link" href="pricing.html">Pricing</a></li>
+                <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+            </ul>
+            <a href="pricing.html" class="btn-primary-custom ms-3">Join Now</a>
+        </div>
+    </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+    <div class="container">
+        <div class="section-label">Expert Coaches</div>
+        <h1 class="section-title mt-2">Our <span class="text-orange">Trainers</span></h1>
+        <p class="section-subtitle mx-auto mt-3">Meet our team of certified professionals committed to your transformation.</p>
+    </div>
+</div>
+
+<!-- TRAINERS GRID -->
+<section class="section-pad">
+    <div class="container">
+        <div class="row g-4" id="trainers-grid">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border" style="color: var(--primary);" role="status"></div>
+                <p class="text-muted mt-3">Loading trainers...</p>
+            </div>
+        </div>
+
+        <div id="no-trainers" class="d-none text-center py-5">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">👥</div>
+            <h4 style="color: var(--text-muted);">No trainers listed yet</h4>
+            <p style="color: var(--gray);">Our team is being updated. Check back soon!</p>
+        </div>
+    </div>
+</section>
+
+<!-- JOIN SECTION -->
+<section class="section-pad" style="background: var(--dark-2);">
+    <div class="container text-center">
+        <div class="section-label">Work With Us</div>
+        <h2 class="section-title">Want to Become a <span class="text-orange">Trainer?</span></h2>
+        <p class="section-subtitle mx-auto mt-3">We're always looking for passionate, certified fitness professionals to join our growing team.</p>
+        <a href="contact.html" id="trainer-contact-link" class="btn-primary-custom mt-4">Get In Touch</a>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <div class="footer-brand">GYM<span>FORCE</span></div>
+                <p class="footer-text mt-3">Your ultimate fitness destination. Built for champions, open for everyone.</p>
+            </div>
+            <div class="col-lg-2 col-6">
+                <div class="footer-heading">Navigate</div>
+                <ul class="footer-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="programs.html">Programs</a></li>
+                    <li><a href="trainers.html">Trainers</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <div class="footer-heading">More</div>
+                <ul class="footer-links">
+                    <li><a href="pricing.html">Pricing</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="admin-login.html">Admin</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <div class="footer-heading">Contact Info</div>
+                <p class="footer-text"><i class="bi bi-geo-alt-fill me-2" style="color:var(--primary)"></i>123 Fitness Ave, Mumbai 400001</p>
+                <p class="footer-text mt-2"><i class="bi bi-telephone-fill me-2" style="color:var(--primary)"></i>+91 98765 43210</p>
+                <p class="footer-text mt-2"><i class="bi bi-envelope-fill me-2" style="color:var(--primary)"></i>info@gymforce.com</p>
+            </div>
+        </div>
+        <div class="footer-divider text-center">
+            <p class="footer-copy">© 2024 GymForce. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = "/api";
+
+async function loadTrainers() {
+    try {
+        const res = await fetch(`${API}/trainers`);
+        const trainers = await res.json();
+        const grid = document.getElementById('trainers-grid');
+        if (!trainers.length) {
+            grid.innerHTML = '';
+            document.getElementById('no-trainers').classList.remove('d-none');
+            return;
+        }
+        grid.innerHTML = trainers.map(t => `
+            <div class="col-md-6 col-lg-4">
+                <div class="trainer-card">
+                    ${t.image ? `<img src="${t.image}" alt="${t.name}" class="trainer-avatar">` 
+                    : `<div class="trainer-avatar d-flex align-items-center justify-content-center" style="font-size:2.5rem;background:var(--dark-3);">👤</div>`}
+                    <h5 class="trainer-name">${t.name}</h5>
+                    <p class="trainer-spec">${t.specialization}</p>
+                    ${t.experience ? `<p class="trainer-exp">🏅 ${t.experience} experience</p>` : ''}
+                    ${t.bio ? `<p class="trainer-bio">${t.bio}</p>` : ''}
+                </div>
+            </div>
+        `).join('');
+    } catch(e) {
+        document.getElementById('trainers-grid').innerHTML = '<div class="col-12 text-center py-5"><p style="color:var(--text-muted)">Could not connect to server.</p></div>';
+    }
+}
+
+loadTrainers();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programs – GymForce</title>
+    <meta name="description" content="Explore GymForce's fitness programs including HIIT, strength training, yoga, cardio, and more. Find the perfect program for your goals.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">GYM<span>FORCE</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto gap-1">
+                <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link active" href="programs.html">Programs</a></li>
+                <li class="nav-item"><a class="nav-link" href="trainers.html">Trainers</a></li>
+                <li class="nav-item"><a class="nav-link" href="pricing.html">Pricing</a></li>
+                <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+            </ul>
+            <a href="pricing.html" class="btn-primary-custom ms-3">Join Now</a>
+        </div>
+    </div>
+</nav>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+    <div class="container">
+        <div class="section-label">Train Smarter</div>
+        <h1 class="section-title mt-2">Our <span class="text-orange">Programs</span></h1>
+        <p class="section-subtitle mx-auto mt-3">Science-backed training programs designed for every fitness level and goal.</p>
+    </div>
+</div>
+
+<!-- PROGRAMS GRID -->
+<section class="section-pad">
+    <div class="container">
+        <!-- Filter Tabs -->
+        <div class="d-flex gap-2 justify-content-center flex-wrap mb-5" id="filter-tabs">
+            <button class="btn-primary-custom filter-btn active" data-level="all" id="filter-all">All Programs</button>
+            <button class="btn-outline-custom filter-btn" data-level="Beginner" id="filter-beginner">Beginner</button>
+            <button class="btn-outline-custom filter-btn" data-level="Intermediate" id="filter-intermediate">Intermediate</button>
+            <button class="btn-outline-custom filter-btn" data-level="Advanced" id="filter-advanced">Advanced</button>
+        </div>
+
+        <div class="row g-4" id="programs-grid">
+            <div class="col-12 text-center py-5">
+                <div class="spinner-border" style="color: var(--primary);" role="status"></div>
+                <p class="text-muted mt-3">Loading programs...</p>
+            </div>
+        </div>
+
+        <div id="no-programs" class="d-none text-center py-5">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+            <h4 style="color: var(--text-muted);">No programs added yet</h4>
+            <p style="color: var(--gray);">Check back soon or contact us to learn about our offerings.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <div class="container">
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <div class="footer-brand">GYM<span>FORCE</span></div>
+                <p class="footer-text mt-3">Your ultimate fitness destination. Built for champions, open for everyone.</p>
+            </div>
+            <div class="col-lg-2 col-6">
+                <div class="footer-heading">Navigate</div>
+                <ul class="footer-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="programs.html">Programs</a></li>
+                    <li><a href="trainers.html">Trainers</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <div class="footer-heading">More</div>
+                <ul class="footer-links">
+                    <li><a href="pricing.html">Pricing</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="admin-login.html">Admin</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <div class="footer-heading">Contact Info</div>
+                <p class="footer-text"><i class="bi bi-geo-alt-fill me-2" style="color:var(--primary)"></i>123 Fitness Ave, Mumbai 400001</p>
+                <p class="footer-text mt-2"><i class="bi bi-telephone-fill me-2" style="color:var(--primary)"></i>+91 98765 43210</p>
+                <p class="footer-text mt-2"><i class="bi bi-envelope-fill me-2" style="color:var(--primary)"></i>info@gymforce.com</p>
+            </div>
+        </div>
+        <div class="footer-divider text-center">
+            <p class="footer-copy">© 2024 GymForce. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = "/api";
+let allPrograms = [];
+
+const emojis = ['🔥','💪','🏋️','🧘','🏃','⚡','🥊','🤸','🚴','🏊'];
+
+function renderProgramCard(p) {
+    const emoji = emojis[Math.floor(Math.random()*emojis.length)];
+    return `
+    <div class="col-md-6 col-lg-4 program-item" data-level="${p.level || ''}">
+        <div class="gym-card">
+            <div class="card-img-wrapper" style="background: linear-gradient(135deg, #1a0a00, #2d1500); align-items:center; justify-content:center; display:flex;">
+                ${p.image ? `<img src="${p.image}" alt="${p.title}">` : `<span style="font-size:4rem">${emoji}</span>`}
+            </div>
+            <div class="gym-card-body">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    ${p.level ? `<span class="section-label" style="font-size:0.7rem;padding:0.2rem 0.7rem;">${p.level}</span>` : '<span></span>'}
+                    ${p.duration ? `<small style="color:var(--primary);font-weight:600;">⏱ ${p.duration}</small>` : ''}
+                </div>
+                <h5 class="gym-card-title">${p.title}</h5>
+                <p class="gym-card-text">${p.description}</p>
+            </div>
+        </div>
+    </div>`;
+}
+
+async function loadPrograms() {
+    try {
+        const res = await fetch(`${API}/programs`);
+        allPrograms = await res.json();
+        renderFiltered('all');
+    } catch(e) {
+        document.getElementById('programs-grid').innerHTML = '<div class="col-12 text-center py-5"><p style="color:var(--text-muted)">Could not connect to server.</p></div>';
+    }
+}
+
+function renderFiltered(level) {
+    const grid = document.getElementById('programs-grid');
+    const filtered = level === 'all' ? allPrograms : allPrograms.filter(p => p.level === level);
+    if (!filtered.length) {
+        grid.innerHTML = '';
+        document.getElementById('no-programs').classList.remove('d-none');
+    } else {
+        document.getElementById('no-programs').classList.add('d-none');
+        grid.innerHTML = filtered.map(renderProgramCard).join('');
+    }
+}
+
+// Filter buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('btn-primary-custom');
+            b.classList.add('btn-outline-custom');
+        });
+        btn.classList.remove('btn-outline-custom');
+        btn.classList.add('btn-primary-custom');
+        renderFiltered(btn.dataset.level);
+    });
+});
+
+loadPrograms();
+</script>
+</body>
+</html>
